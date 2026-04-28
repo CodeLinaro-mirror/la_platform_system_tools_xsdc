@@ -15,13 +15,14 @@
 package xsdc
 
 import (
+	"fmt"
 	"path/filepath"
 	"strings"
 
 	"android/soong/android"
 	"android/soong/java"
+	"android/soong/java/config"
 
-	"github.com/google/blueprint"
 	"github.com/google/blueprint/proptools"
 )
 
@@ -34,12 +35,6 @@ var (
 	pctx = android.NewPackageContext("android/xsdc")
 
 	xsdc = pctx.HostBinToolVariable("xsdcCmd", "xsdc")
-
-	xsdConfigRule = pctx.StaticRule("xsdConfigRule", blueprint.RuleParams{
-		Command:         "cp -f ${in} ${output}",
-		Description:     "copy the xsd file: ${in} => ${output}",
-		SandboxDisabled: true,
-	}, "output")
 )
 
 type xsdConfigProperties struct {
@@ -139,20 +134,14 @@ func (module *xsdConfig) GeneratedHeaderDirs() android.Paths {
 
 func (module *xsdConfig) DepsMutator(ctx android.BottomUpMutatorContext) {
 	android.ExtractSourcesDeps(ctx, module.properties.Srcs)
+	ctx.AddHostToolDependencies("xsdc", "soong_zip", "sbox")
 }
 
 func (module *xsdConfig) generateXsdConfig(ctx android.ModuleContext) {
 	output := android.PathForModuleGen(ctx, module.Name()+".xsd")
 	module.genOutputs = append(module.genOutputs, output)
 
-	ctx.Build(pctx, android.BuildParams{
-		Rule:   xsdConfigRule,
-		Input:  module.xsdConfigPath,
-		Output: output,
-		Args: map[string]string{
-			"output": output.String(),
-		},
-	})
+	android.CopyFileRule(ctx, module.xsdConfigPath, output)
 }
 
 // This creates a ninja rule to convert xsd file to java sources
@@ -161,10 +150,11 @@ func (module *xsdConfig) generateJavaSrcInSbox(ctx android.ModuleContext, args s
 	rule := android.NewRuleBuilder(pctx, ctx).
 		Sbox(android.PathForModuleGen(ctx, "java"),
 			android.PathForModuleGen(ctx, "java.sbox.textproto"))
-	rule.SandboxDisabled()
 	// Run xsdc tool to generate sources
 	genCmd := rule.Command()
 	genCmd.
+		// Use PathForTool to get the path inside the sbox working directory.
+		Text(fmt.Sprintf("PATH=%s:$PATH", genCmd.PathForTool(config.JavaToolchain(ctx)))).
 		BuiltTool("xsdc").
 		ImplicitTool(ctx.Config().HostJavaToolPath(ctx, "xsdc.jar")).
 		Input(module.xsdConfigPath).
