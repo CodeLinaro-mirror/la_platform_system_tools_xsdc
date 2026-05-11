@@ -176,7 +176,7 @@ func (module *xsdConfig) generateJavaSrcInSbox(ctx android.ModuleContext, args s
 		Flag("-C ").OutputDir("xsdc").
 		Flag("-D ").OutputDir("xsdc")
 
-	rule.Build("xsdc_java_"+module.xsdConfigPath.String(), "xsdc java")
+	rule.Build("xsdc_java", "xsdc java")
 }
 
 // This creates a ninja rule to convert xsd file to cpp sources
@@ -203,7 +203,7 @@ func (module *xsdConfig) generateCppSrcInSbox(ctx android.ModuleContext, args st
 		genCmd.Implicits(module.xsdIncludeConfigPaths)
 	}
 
-	rule.Build("xsdc_cpp_"+module.xsdConfigPath.String(), "xsdc cpp")
+	rule.Build("xsdc_cpp", "xsdc cpp")
 }
 
 func (module *xsdConfig) GenerateAndroidBuildActions(ctx android.ModuleContext) {
