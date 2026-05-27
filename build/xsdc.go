@@ -186,10 +186,11 @@ func (module *xsdConfig) generateCppSrcInSbox(ctx android.ModuleContext, args st
 	rule := android.NewRuleBuilder(pctx, ctx).
 		Sbox(outDir,
 			android.PathForModuleGen(ctx, "cpp.sbox.textproto"))
-	rule.SandboxDisabled()
 	// Run xsdc tool to generate sources
 	genCmd := rule.Command()
 	genCmd.
+		// Use PathForTool to get the path inside the sbox working directory.
+		Text(fmt.Sprintf("PATH=%s:$PATH", genCmd.PathForTool(config.JavaToolchain(ctx)))).
 		BuiltTool("xsdc").
 		ImplicitTool(ctx.Config().HostJavaToolPath(ctx, "xsdc.jar")).
 		Input(module.xsdConfigPath).
