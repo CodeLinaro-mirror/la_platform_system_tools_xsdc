@@ -21,9 +21,11 @@ bootstrap_go_package {
     pkgPath: "android/soong/xsdc",
     deps: [
         "blueprint",
+        "blueprint-proptools",
         "soong",
         "soong-android",
         "soong-java",
+        "soong-java-config",
     ],
     srcs: [
         "xsdc.go",
