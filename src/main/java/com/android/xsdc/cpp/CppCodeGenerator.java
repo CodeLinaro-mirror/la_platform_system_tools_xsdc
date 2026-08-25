@@ -1415,7 +1415,8 @@ public class CppCodeGenerator {
                 return new CppSimpleType("unsigned char",
                         "static_cast<unsigned char>(std::stoi(%s))", false);
             case "byte":
-                return new CppSimpleType("char", "static_cast<char>(std::stoi(%s))", false);
+                return new CppSimpleType("signed char",
+                        "static_cast<signed char>(std::stoi(%s))", false);
             case "boolean":
                 return new CppSimpleType("bool", "%s == \"true\"", false);
             case "double":

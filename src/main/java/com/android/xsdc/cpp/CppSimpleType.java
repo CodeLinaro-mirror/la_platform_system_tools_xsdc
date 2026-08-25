@@ -88,7 +88,8 @@ class CppSimpleType implements CppType {
             String value;
             if (isEnum) {
                 value = String.format("%sToString(_v)", this.name);
-            } else if (this.name.equals("char") || this.name.equals("unsigned char")) {
+            } else if (this.name.equals("char") || this.name.equals("signed char") ||
+                       this.name.equals("unsigned char")) {
                 value = "(int)_v";
             } else if (this.name.equals("bool")) {
                 value = "(_v ? \"true\" : \"false\")";
@@ -102,7 +103,8 @@ class CppSimpleType implements CppType {
         } else {
             if (isEnum) {
                 expression.append(String.format("_out << toString(%s);\n", getValue));
-            } else if (this.name.equals("char") || this.name.equals("unsigned char")) {
+            } else if (this.name.equals("char") || this.name.equals("signed char") ||
+                       this.name.equals("unsigned char")) {
                 expression.append(String.format("_out << (int)%s;\n", getValue));
             } else if (this.name.equals("bool")) {
                 expression.append(String.format("_out << (%s ? \"true\" : \"false\");\n", getValue));
